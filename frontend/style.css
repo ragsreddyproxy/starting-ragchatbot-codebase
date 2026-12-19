@@ -243,6 +243,51 @@ header h1 {
 .sources-content {
     padding: 0 0.5rem 0.25rem 1.5rem;
     color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.source-link {
+    color: var(--text-secondary);
+}
+
+a.source-link {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+a.source-link:hover,
+a.source-link:focus {
+    color: var(--text-primary);
+    text-decoration: underline;
+}
+
+a.source-link::after {
+    content: " \2197"; /* north-east arrow: opens in a new tab */
+}
+
+/* New Chat button */
+.new-chat-button {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: var(--primary-color);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.new-chat-button:hover {
+    background: var(--primary-hover);
+}
+
+.new-chat-button:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 /* Markdown formatting styles */
