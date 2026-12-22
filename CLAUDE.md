@@ -20,7 +20,23 @@ uv run python <file>.py      # run a Python file
 
 Requires `ANTHROPIC_API_KEY` in a root-level `.env` (see `.env.example`).
 
-There is no test suite, linter, or formatter configured yet.
+## Tests
+
+pytest, in `backend/tests/` (configured in `pyproject.toml`, which puts `backend/` on the import path, so run from the repo root). No test calls Claude or needs an API key.
+
+```bash
+uv run pytest -m "not integration and not ui"   # fast unit tests, a few seconds
+uv run pytest -m integration                    # real ChromaDB in a temp dir + embedding model
+uv run pytest -m ui --browser-channel chrome    # Playwright drives frontend/ with /api stubbed
+uv run pytest --browser-channel chrome          # everything
+uv run pytest backend/tests/test_search_tools.py::test_execute_unknown_tool   # one test
+```
+
+- Unit tests mock `anthropic` and `VectorStore`. `test_app.py` patches `rag_system.RAGSystem` before importing `app`, so importing the app loads nothing.
+- The UI tests serve `frontend/` on a free port and need network access, because the page loads `marked` from a CDN. Without Chrome, run `uv run playwright install chromium` and drop `--browser-channel`.
+- To record a known bug without fixing it, add a test marked `xfail(strict=True)`. Once the bug is fixed, strict mode fails that test until the marker is removed.
+
+There is no linter or formatter configured.
 
 ## Working directory matters
 
@@ -87,7 +103,7 @@ The backend must be run from `backend/`. Imports are flat (`from config import c
 
 New tools: subclass `Tool` (`get_tool_definition()` returning an Anthropic tool schema, plus `execute(**kwargs)`) and register it with `tool_manager` in `RAGSystem.__init__`.
 
-**Two ChromaDB collections** (`vector_store.py`):
+**Two ChromaDB collections** (`vector_store.py`). ChromaDB rejects `None` metadata values, so `_without_none()` drops them; a missing key reads back as `None` via `.get()`.
 - `course_catalog`: one entry per course; the embedded document is only the course title, id is the title, and lessons are stored as a JSON string in `lessons_json` (Chroma metadata can't hold nested lists). Used by `_resolve_course_name()` to map a fuzzy name like "MCP" to the exact title via vector similarity.
 - `course_content`: text chunks with `course_title`, `lesson_number`, and `chunk_index` metadata. `search()` resolves the course name first, then queries this collection with a `where` filter.
 

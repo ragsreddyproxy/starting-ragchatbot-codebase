@@ -13,3 +13,22 @@ dependencies = [
     "python-multipart==0.0.20",
     "python-dotenv==1.1.1",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+    "pytest-playwright>=0.10.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+markers = [
+    "integration: uses a real ChromaDB and the embedding model (slower, no API calls)",
+    "ui: drives the frontend in a browser with Playwright (API stubbed)",
+]
+filterwarnings = [
+    # Bug in pytest-playwright 0.10.0's own base_url fixture, not in our tests
+    "ignore:Session-scoped fixtures defined as instance methods are deprecated:pytest.PytestRemovedIn10Warning",
+]

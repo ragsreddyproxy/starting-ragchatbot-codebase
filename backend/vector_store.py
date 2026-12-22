@@ -149,15 +149,20 @@ class VectorStore:
         
         self.course_catalog.add(
             documents=[course_text],
-            metadatas=[{
+            metadatas=[self._without_none({
                 "title": course.title,
                 "instructor": course.instructor,
                 "course_link": course.course_link,
                 "lessons_json": json.dumps(lessons_metadata),  # Serialize as JSON string
                 "lesson_count": len(course.lessons)
-            }],
+            })],
             ids=[course.title]
         )
+
+    @staticmethod
+    def _without_none(metadata: Dict[str, Any]) -> Dict[str, Any]:
+        """Drop None values: ChromaDB rejects them. A missing key reads back as None via .get()."""
+        return {key: value for key, value in metadata.items() if value is not None}
     
     def add_course_content(self, chunks: List[CourseChunk]):
         """Add course content chunks to the vector store"""
@@ -165,11 +170,11 @@ class VectorStore:
             return
         
         documents = [chunk.content for chunk in chunks]
-        metadatas = [{
+        metadatas = [self._without_none({
             "course_title": chunk.course_title,
-            "lesson_number": chunk.lesson_number,
+            "lesson_number": chunk.lesson_number,  # None for documents without lessons
             "chunk_index": chunk.chunk_index
-        } for chunk in chunks]
+        }) for chunk in chunks]
         # Use title with chunk index for unique IDs
         ids = [f"{chunk.course_title.replace(' ', '_')}_{chunk.chunk_index}" for chunk in chunks]
         

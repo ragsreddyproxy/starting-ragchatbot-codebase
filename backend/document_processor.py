@@ -62,7 +62,12 @@ class DocumentProcessor:
             # Add chunk if we have content
             if current_chunk:
                 chunks.append(' '.join(current_chunk))
-                
+
+                # This chunk reached the end of the text: stop, otherwise the
+                # overlap step would emit extra chunks repeating its last sentences
+                if i + len(current_chunk) >= len(sentences):
+                    break
+
                 # Calculate overlap for next chunk
                 if hasattr(self, 'chunk_overlap') and self.chunk_overlap > 0:
                     # Find how many sentences to overlap

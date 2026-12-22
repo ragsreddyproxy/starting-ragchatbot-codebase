@@ -164,11 +164,12 @@ function renderSource(source) {
     return `<span class="source-link">${label}</span>`;
 }
 
-// Helper function to escape HTML for user messages
+// Escape text for use in HTML, including inside quoted attribute values
+// (innerHTML alone leaves quotes as they are)
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // Removed removeMessage function - no longer needed since we handle loading differently
@@ -200,7 +201,7 @@ async function loadCourseStats() {
         if (courseTitles) {
             if (data.course_titles && data.course_titles.length > 0) {
                 courseTitles.innerHTML = data.course_titles
-                    .map(title => `<div class="course-title-item">${title}</div>`)
+                    .map(title => `<div class="course-title-item">${escapeHtml(title)}</div>`)
                     .join('');
             } else {
                 courseTitles.innerHTML = '<span class="no-courses">No courses available</span>';
